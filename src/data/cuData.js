@@ -10,14 +10,14 @@ export const cuData = {
   
   slides: [
     {
-      url: "https://images.pexels.com/photos/YOUR_PHOTO_1.jpeg?auto=compress&cs=tinysrgb&w=1600",
-      fallback: "https://images.unsplash.com/photo-YOUR_PHOTO_2?auto=format&fit=crop&w=1600&q=80",
+      url: "https://www.pexels.com/photo/woman-studying-bible-with-pink-note-marker-33565388/",
+      fallback: "https://www.pexels.com/photo/a-woman-reading-a-book-placed-on-her-lap-10123230/",
       alt: "Believers reading and studying the Bible together",
       caption: "Believers Reading & Studying the Bible • Word Study & Fellowship",
     },
     {
-      url: "https://images.unsplash.com/photo-YOUR_PHOTO_2?auto=format&fit=crop&w=1600&q=80",
-      fallback: "https://images.pexels.com/photos/YOUR_PHOTO_1.jpeg?auto=compress&cs=tinysrgb&w=1600",
+      url: "https://www.pexels.com/photo/vibrant-worship-service-in-a-modern-venue-34595035/",
+      fallback:"https://www.pexels.com/photo/vibrant-worship-service-in-a-modern-venue-34595035/" ,
       alt: "Campus worship and prayer gathering",
       caption: "Sunday Worship & Prayer • Vision 2030, Main Campus",
     },
@@ -78,12 +78,12 @@ export const cuData = {
     {
       name: "Intercessory & Prayer",
       desc: "Mobilizes focused prayer watches, counseling support, and spiritual covering for campus life.",
-      meeting: "Fridays • 5:30 PM",
+      meeting: "Sunday • 5:30 PM",
     },
     {
-      name: "ICT, Media & Livestream",
-      desc: "Manages sound, projection, photography, livestreaming, and digital communications.",
-      meeting: "Saturdays • 2:00 PM",
+      name: "Publicity and Media ",
+      desc: "Manages  projection, photography, livestreaming, and digital communications.",
+      meeting: "Monday • 2:00 PM",
     },
     {
       name: "Hospitality & Welfare",
@@ -119,24 +119,34 @@ export const cuData = {
   ],
   evangelisticTeams: [
     {
-      name: "Nyahururu & Central ET",
-      desc: "Reaches out to students and surrounding communities across Nyandarua and the Central region through missions and fellowship.",
-      meeting: "Tuesdays • 5:30 PM",
+      name: "RIVET",
+      desc: "Reaches out to students and surrounding communities across Rift Valley region through missions and fellowship.",
+      meeting: "Every Sunday Vision Restorant • 1:15 PM",
     },
     {
-      name: "Rift Valley ET",
-      desc: "Unites believers for regional evangelism, prayer, and annual mission outreach across the Rift Valley.",
-      meeting: "Tuesdays • 5:30 PM",
+      name: "NETWORK",
+      desc: "Unites believers for regional evangelism, prayer, and annual mission outreach across the Mount kenya region and Nairobi.",
+      meeting: "Every Sunday School Elimu Hall • 1:15 PM",
     },
     {
-      name: "Western & Nyanza ET",
+      name: "WESO",
       desc: "Equips members for campus witness, fellowship, and mission work across Western and Nyanza counties.",
-      meeting: "Tuesdays • 5:30 PM",
+      meeting: "Every Sunday TVET BLOCK • 1:15 PM",
     },
     {
-      name: "Eastern & Coast ET",
+      name: "UET",
       desc: "Coordinates prayer, discipleship, and evangelistic missions for Eastern and Coastal regions.",
-      meeting: "Tuesdays • 5:30 PM",
+      meeting: "Every sunday TVET BLOCK• 1:15 PM",
+    },
+    {
+      name: "EMMUBET",
+      desc: "Coordinates prayer, discipleship, and evangelistic missions for Emmubet,Mbere and Tharaka Nithi regions.",
+      meeting: "Every Sunday School Pavilion • 1:15 PM",
+    },
+    {
+      name: "NET",
+      desc: "Equips members for campus witness, fellowship, and mission work across Nyanza region.",
+      meeting: "Every Sunday TVET BLOCK • 1:15 PM",
     },
   ],
   sermons: [

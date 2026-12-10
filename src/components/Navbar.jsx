@@ -24,6 +24,13 @@ export default function Navbar({
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
+  const handleHomeClick = () => {
+    setDropdownOpen(false);
+    setMobileOpen(false);
+    onGoHome?.();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   const scrollToTarget = (id) => {
     setDropdownOpen(false);
     setMobileOpen(false);
@@ -45,17 +52,22 @@ export default function Navbar({
         {/* Brand */}
         <button
           type="button"
-          onClick={() => {
-            setMobileOpen(false);
-            onGoHome?.();
-          }}
+          onClick={handleHomeClick}
           className="text-left font-extrabold text-xl tracking-tight text-white hover:text-amber-300 transition cursor-pointer"
         >
           {brandName}
         </button>
 
         {/* Desktop Navigation */}
-        <nav className="hidden md:flex items-center gap-7 text-sm font-semibold">
+        <nav className="hidden md:flex items-center gap-6 text-sm font-semibold">
+          <button
+            type="button"
+            onClick={handleHomeClick}
+            className="text-blue-100 hover:text-amber-300 transition cursor-pointer"
+          >
+            Home
+          </button>
+
           <button
             type="button"
             onClick={() => scrollToTarget("about")}
@@ -120,6 +132,14 @@ export default function Navbar({
               </div>
             )}
           </div>
+
+          <button
+            type="button"
+            onClick={() => scrollToTarget("events")}
+            className="text-blue-100 hover:text-amber-300 transition cursor-pointer"
+          >
+            Events
+          </button>
 
           <button
             type="button"
@@ -196,6 +216,13 @@ export default function Navbar({
         <div className="md:hidden bg-blue-950 border-t border-blue-900 px-4 py-4 space-y-2 text-sm font-semibold">
           <button
             type="button"
+            onClick={handleHomeClick}
+            className="block w-full text-left py-2 text-blue-100 hover:text-amber-300"
+          >
+            Home
+          </button>
+          <button
+            type="button"
             onClick={() => scrollToTarget("about")}
             className="block w-full text-left py-2 text-blue-100 hover:text-amber-300"
           >
@@ -236,6 +263,13 @@ export default function Navbar({
             </button>
           </div>
 
+          <button
+            type="button"
+            onClick={() => scrollToTarget("events")}
+            className="block w-full text-left py-2 text-blue-100 hover:text-amber-300"
+          >
+            Events
+          </button>
           <button
             type="button"
             onClick={() => scrollToTarget("sermons")}
