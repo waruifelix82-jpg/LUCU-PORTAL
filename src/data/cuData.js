@@ -202,5 +202,28 @@ export const cuData = {
     { name: "Facebook", handle: "Laikipia University CU", url: "https://facebook.com" },
     { name: "X (Twitter)", handle: "@LUCU_Kenya", url: "https://x.com" },
   ],
+  constitution: {
+    title: "Laikipia University Christian Union Constitution",
+    revision: "Official PDF Document • 2026",
+    pdfUrl: "/lucu-constitution.pdf",
+    summaryArticles: [
+      {
+        heading: "Article I — Name & Identity",
+        text: "The fellowship shall be known as Laikipia University Christian Union (LUCU), an interdenominational evangelical student body.",
+      },
+      {
+        heading: "Article II — Doctrinal Basis",
+        text: "Anchored in the supreme authority of the Holy Scriptures, salvation by grace through faith in Jesus Christ, and the unity of believers.",
+      },
+      {
+        heading: "Article III — Aims & Objectives",
+        text: "To nurture spiritual growth, biblical discipleship, evangelism on campus and beyond, and godly student leadership.",
+      },
+      {
+        heading: "Article IV — Membership & Leadership",
+        text: "Open to registered students of Laikipia University who subscribe to the Union's doctrinal basis and governance structure.",
+      },
+    ],
+  },
 
 };

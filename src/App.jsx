@@ -10,6 +10,9 @@ import {
   Users,
   Sparkles,
   BookOpen,
+  FileText,
+  Download,
+  X,
 } from "lucide-react";
 import Navbar from "./components/Navbar";
 import CommunitiesSection from "./components/CommunitiesSection";
@@ -32,7 +35,7 @@ export default function App() {
     message: "",
   });
   const [submittedMsg, setSubmittedMsg] = useState("");
-
+  const [constitutionOpen, setConstitutionOpen] = useState(false);
   const [currentUser, setCurrentUser] = useState(() => {
     try {
       return JSON.parse(localStorage.getItem("lucu_active_user") || "null");
@@ -640,6 +643,14 @@ export default function App() {
               <span>•</span>
               <button
                 type="button"
+                onClick={() => setConstitutionOpen(true)}
+                className="inline-flex items-center gap-1.5 text-amber-300 font-semibold hover:underline transition cursor-pointer"
+              >
+                <FileText size={14} /> CU Constitution
+              </button>
+              <span>•</span>
+              <button
+                type="button"
                 onClick={() => {
                   setPreselectedCommunity({ type: "Ministry", name: "" });
                   navigateTo("register");
@@ -660,6 +671,93 @@ export default function App() {
           </div>
         </div>
       </footer>
+
+      {constitutionOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-blue-950/75 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => setConstitutionOpen(false)}
+        >
+          <div
+            className="bg-white text-slate-800 w-full max-w-2xl rounded-3xl border border-slate-200 shadow-2xl overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="bg-blue-950 text-white px-6 py-5 flex items-start justify-between gap-4">
+              <div>
+                <span className="text-xs font-bold uppercase tracking-widest text-amber-400">
+                  {cuData.shortName} Governance • {cuData.constitution?.revision || "Official Document"}
+                </span>
+                <h3 className="text-xl font-extrabold mt-1">
+                  {cuData.constitution?.title || `${cuData.cuName} Constitution`}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setConstitutionOpen(false)}
+                aria-label="Close constitution modal"
+                className="p-2 rounded-xl text-blue-200 hover:text-white hover:bg-blue-900 transition cursor-pointer"
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            <div className="p-6 max-h-[65vh] overflow-y-auto space-y-4">
+              {cuData.constitution?.pdfUrl && (
+                <div className="rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 h-80">
+                  <iframe
+                    src={`${cuData.constitution.pdfUrl}#toolbar=1`}
+                    title={cuData.constitution.title || "LUCU Constitution PDF"}
+                    className="w-full h-full"
+                  />
+                </div>
+              )}
+
+              {(cuData.constitution?.summaryArticles || []).map((article) => (
+                <div
+                  key={article.heading}
+                  className="p-4 rounded-2xl bg-slate-50 border border-slate-200"
+                >
+                  <h4 className="font-bold text-sm text-blue-950">{article.heading}</h4>
+                  <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">{article.text}</p>
+                </div>
+              ))}
+            </div>
+
+            <div className="px-6 py-4 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+              <p className="text-xs text-slate-500">
+                If the preview does not display on mobile, use Open PDF or Download PDF.
+              </p>
+              <div className="flex items-center gap-2.5">
+                {cuData.constitution?.pdfUrl && (
+                  <>
+                    <a
+                      href={cuData.constitution.pdfUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold transition"
+                    >
+                      Open PDF
+                    </a>
+                    <a
+                      href={cuData.constitution.pdfUrl}
+                      download="LUCU-Constitution.pdf"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition"
+                    >
+                      <Download size={14} /> Download PDF
+                    </a>
+                  </>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setConstitutionOpen(false)}
+                  className="px-3.5 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs font-bold hover:bg-slate-100 transition cursor-pointer"
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
