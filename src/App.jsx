@@ -394,18 +394,43 @@ export default function App() {
           {cuData.leaders.map((leader) => (
             <div
               key={`${leader.role}-${leader.name}`}
-              className="bg-white p-6 rounded-2xl border border-slate-200 text-center shadow-xs hover:shadow-md transition"
+              className="group bg-white rounded-3xl border border-slate-200/90 text-center shadow-xs hover:shadow-xl hover:-translate-y-1 hover:border-amber-500/50 transition-all duration-200 overflow-hidden flex flex-col"
             >
-              <div className="w-16 h-16 mx-auto rounded-2xl bg-blue-900 text-amber-300 font-extrabold flex items-center justify-center text-lg mb-4 shadow-xs">
-                {leader.role.slice(0, 2).toUpperCase()}
-              </div>
-              <h3 className="font-bold text-slate-900 text-lg">{leader.name}</h3>
-              <p className="text-sm text-blue-800 font-semibold mt-0.5">{leader.role}</p>
-              {leader.year && (
-                <span className="inline-block text-xs text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-full mt-2">
-                  {leader.year}
-                </span>
+              {leader.image ? (
+                <div className="w-full h-60 bg-blue-950 overflow-hidden relative">
+                  <img
+                    src={leader.image}
+                    alt={`${leader.name} - ${leader.role}`}
+                    onError={(e) => {
+                      e.currentTarget.style.display = "none";
+                      if (e.currentTarget.nextElementSibling) {
+                        e.currentTarget.nextElementSibling.classList.remove("hidden");
+                        e.currentTarget.nextElementSibling.classList.add("flex");
+                      }
+                    }}
+                    className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300"
+                  />
+                  <div className="hidden w-full h-full bg-gradient-to-br from-blue-900 to-blue-950 text-amber-300 font-extrabold items-center justify-center text-3xl tracking-wider">
+                    {leader.role.slice(0, 2).toUpperCase()}
+                  </div>
+                </div>
+              ) : (
+                <div className="w-full h-60 bg-gradient-to-br from-blue-900 to-blue-950 text-amber-300 font-extrabold flex items-center justify-center text-3xl tracking-wider">
+                  {leader.role.slice(0, 2).toUpperCase()}
+                </div>
               )}
+
+              <div className="p-5 flex-1 flex flex-col justify-between items-center">
+                <div>
+                  <h3 className="font-bold text-slate-900 text-lg leading-snug">{leader.name}</h3>
+                  <p className="text-sm text-blue-800 font-semibold mt-1">{leader.role}</p>
+                </div>
+                {leader.year && (
+                  <span className="inline-block text-xs font-medium text-slate-600 bg-slate-100 border border-slate-200/70 px-3 py-1 rounded-full mt-3">
+                    {leader.year}
+                  </span>
+                )}
+              </div>
             </div>
           ))}
         </div>
