@@ -1,36 +1,36 @@
-
 export const cuData = {
   cuName: "Laikipia University Christian Union",
   shortName: "LUCU",
+  logo: "/lucu-logo.png",
   theme: {
     year: "2026",
     verse: "John 15:16",
     title: "Bearing Everlasting Fruits",
   },
-  
+
   slides: [
     {
-      url: "https://www.pexels.com/photo/woman-studying-bible-with-pink-note-marker-33565388/",
-      fallback: "https://www.pexels.com/photo/a-woman-reading-a-book-placed-on-her-lap-10123230/",
+      url: "/images/hero-bible-study.jpg",
+      fallback: "/images/woman-reading-bible.jpg",
       alt: "Believers reading and studying the Bible together",
-      caption: "Believers Reading & Studying the Bible • Word Study & Fellowship",
+      caption: "Worship with us Every Sunday",
     },
     {
-      url: "https://www.pexels.com/photo/vibrant-worship-service-in-a-modern-venue-34595035/",
-      fallback:"https://www.pexels.com/photo/vibrant-worship-service-in-a-modern-venue-34595035/" ,
+      url: "/images/woman-reading-bible.jpg",
+      fallback: "/images/hero-bible-study.jpg",
       alt: "Campus worship and prayer gathering",
-      caption: "Sunday Worship & Prayer • Vision 2030, Main Campus",
+      caption: "Encounter with God",
     },
   ],
-  
+
   about: {
-  
     vision:
       "Be a Christ-like body of believers making disciples and advancing God's Kingdom within Laikipia University main campus and beyond.",
     mission:
       "To cultivate, among Christians in Laikipia University, a passion to seek God wholeheartedly, engage in witnessing, discipleship, and to develop leadership skills for effective Christian living and ministry in and out of campus.",
-    coreValues: "Faithfulness,Integrity,Excellence,Teamwork,Stewardship",
+    coreValues: "Faithfulness, Integrity, Excellence, Teamwork, Stewardship",
   },
+
   services: [
     {
       title: "Sunday Worship Service",
@@ -59,6 +59,7 @@ export const cuData = {
         "Corporate praise and worship, intercessory prayer, and expository preaching from Scripture.",
     },
   ],
+
   ministries: [
     {
       name: "Praise & Worship",
@@ -81,8 +82,8 @@ export const cuData = {
       meeting: "Sunday • 5:30 PM",
     },
     {
-      name: "Publicity and Media ",
-      desc: "Manages  projection, photography, livestreaming, and digital communications.",
+      name: "Publicity and Media",
+      desc: "Manages projection, photography, livestreaming, and digital communications.",
       meeting: "Monday • 2:00 PM",
     },
     {
@@ -91,6 +92,7 @@ export const cuData = {
       meeting: "Sundays • 7:30 AM",
     },
   ],
+
   events: [
     {
       id: 1,
@@ -108,24 +110,17 @@ export const cuData = {
       time: "Full Weekend",
       location: "Laikipia & Surrounding Wards",
     },
-    {
-      id: 3,
-      category: "Training",
-      title: "Ministry & Leadership Equipping Seminar",
-      date: "Mid-Semester",
-      time: "9:00 AM – 1:00 PM",
-      location: "Main Campus Hall",
-    },
   ],
+
   evangelisticTeams: [
     {
       name: "RIVET",
       desc: "Reaches out to students and surrounding communities across Rift Valley region through missions and fellowship.",
-      meeting: "Every Sunday Vision Restorant • 1:15 PM",
+      meeting: "Every Sunday Vision Restaurant • 1:15 PM",
     },
     {
       name: "NETWORK",
-      desc: "Unites believers for regional evangelism, prayer, and annual mission outreach across the Mount kenya region and Nairobi.",
+      desc: "Unites believers for regional evangelism, prayer, and annual mission outreach across the Mount Kenya region and Nairobi.",
       meeting: "Every Sunday School Elimu Hall • 1:15 PM",
     },
     {
@@ -136,11 +131,11 @@ export const cuData = {
     {
       name: "UET",
       desc: "Coordinates prayer, discipleship, and evangelistic missions for Eastern and Coastal regions.",
-      meeting: "Every sunday TVET BLOCK• 1:15 PM",
+      meeting: "Every Sunday TVET BLOCK • 1:15 PM",
     },
     {
       name: "EMMUBET",
-      desc: "Coordinates prayer, discipleship, and evangelistic missions for Emmubet,Mbere and Tharaka Nithi regions.",
+      desc: "Coordinates prayer, discipleship, and evangelistic missions for Embu, Mbeere, and Tharaka Nithi regions.",
       meeting: "Every Sunday School Pavilion • 1:15 PM",
     },
     {
@@ -149,6 +144,7 @@ export const cuData = {
       meeting: "Every Sunday TVET BLOCK • 1:15 PM",
     },
   ],
+
   sermons: [
     {
       id: 1,
@@ -175,19 +171,22 @@ export const cuData = {
       youtubeUrl: "https://www.youtube.com",
     },
   ],
+
   leaders: [
-    { name: "Mathew Muturi", role: "Chairperson", year: "Third Year", },
-    { name: "Lucy Mutheu", role: "First Vice Chairperson", year: "Third Year" },
-    { name: "Isaac Baraza", role: "Second Vice Chairperson", year: "Second Year" },
-    { name: "Lilian Njoki", role: "Secretary", year: "Third Year" },
-    { name: "Joseph Muchiri", role: "Vice Secretary", year: "Second Year" },
-    { name: "Kevin Kuria", role: "Treasurer", year: "Third Year" },
-    { name: "Mary Sharon", role: "Missions Coordinator", year: "Third Year",image: "/images/leaders/missions-coordinator.jpg" },
-    { name: "Emmanuel Amani", role: "Prayer Coordinator", year: "Second Year" },
-    { name: "Joseph Kamuri", role: "Music Director", year: "Third Year",image: "/images/leaders/music-director.jpg"},
-    { name: "Felix Mwangi", role: "Organizing Secretary", year: "Third Year", image: "/images/leaders/organizing-secretary.png"},
+    { name: "Mathew Muturi", role: "Chairperson", year: "Third Year", image: "/images/leaders/chairperson.jpg" },
+    { name: "Lucy Mutheu", role: "First Vice Chairperson", year: "Third Year", image: "/images/leaders/first vice chairperson.jpg" },
+    { name: "Isaac Baraza", role: "Second Vice Chairperson", year: "Second Year", image: "/images/leaders/second vice chairperson.jpg" },
+    { name: "Lilian Njoki", role: "Secretary", year: "Third Year", image: "/images/leaders/secretary.jpg" },
+    { name: "Joseph Muchiri", role: "Vice Secretary", year: "Second Year", image: "/images/leaders/vice secretary.jpg" },
+    { name: "Kevin Kuria", role: "Treasurer", year: "Third Year", image: "/images/leaders/treasurer.jpg" },
+    { name: "Mary Sharon", role: "Missions Coordinator", year: "Third Year", image: "/images/leaders/missions-coordinator.jpg" },
+    { name: "Emmanuel Amani", role: "Prayer Coordinator", year: "Second Year", image: "/images/leaders/prayer coordinator.jpg" },
+    { name: "Charity Mwangi", role: "Discipleship Coordinator", year: "Third Year", image: "/images/leaders/discipleship coordinator.jpg" },
+    { name: "Joseph Kamuri", role: "Music Director", year: "Third Year", image: "/images/leaders/music-director.jpg" },
+    { name: "Felix Mwangi", role: "Organizing Secretary", year: "Third Year", image: "/images/leaders/organizing-secretary.png" },
     { name: "Cynthia Kiror", role: "STEM Staff", year: "Staff" },
   ],
+
   contact: {
     email: "lucuinfo@gmail.com",
     phone: "+254 701 820 734",
@@ -202,28 +201,32 @@ export const cuData = {
     { name: "Facebook", handle: "Laikipia University CU", url: "https://facebook.com" },
     { name: "X (Twitter)", handle: "@LUCU_Kenya", url: "https://x.com" },
   ],
+
   constitution: {
     title: "Laikipia University Christian Union Constitution",
     revision: "Official PDF Document • 2026",
     pdfUrl: "/lucu-constitution.pdf",
-    summaryArticles: [
+    articles: [
       {
-        heading: "Article I — Name & Identity",
-        text: "The fellowship shall be known as Laikipia University Christian Union (LUCU), an interdenominational evangelical student body.",
+        title: "Article I — Name & Identity",
+        content:
+          "The fellowship shall be known as Laikipia University Christian Union (LUCU), an interdenominational evangelical student body.",
       },
       {
-        heading: "Article II — Doctrinal Basis",
-        text: "Anchored in the supreme authority of the Holy Scriptures, salvation by grace through faith in Jesus Christ, and the unity of believers.",
+        title: "Article II — Doctrinal Basis",
+        content:
+          "Anchored in the supreme authority of the Holy Scriptures, salvation by grace through faith in Jesus Christ, and the unity of believers.",
       },
       {
-        heading: "Article III — Aims & Objectives",
-        text: "To nurture spiritual growth, biblical discipleship, evangelism on campus and beyond, and godly student leadership.",
+        title: "Article III — Aims & Objectives",
+        content:
+          "To nurture spiritual growth, biblical discipleship, evangelism on campus and beyond, and godly student leadership.",
       },
       {
-        heading: "Article IV — Membership & Leadership",
-        text: "Open to registered students of Laikipia University who subscribe to the Union's doctrinal basis and governance structure.",
+        title: "Article IV — Membership & Leadership",
+        content:
+          "Open to registered students of Laikipia University who subscribe to the Union's doctrinal basis and governance structure.",
       },
     ],
   },
-
 };

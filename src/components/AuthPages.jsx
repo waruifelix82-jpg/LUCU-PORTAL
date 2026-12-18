@@ -1,5 +1,20 @@
 import { useState, useEffect } from "react";
-import { ArrowLeft, UserCheck, Lock, Mail, Phone, Hash, ShieldCheck, LogOut, Flame } from "lucide-react";
+import {
+  ArrowLeft,
+  UserCheck,
+  Lock,
+  Mail,
+  Phone,
+  Hash,
+  ShieldCheck,
+  LogOut,
+  Flame,
+  Eye,
+  EyeOff,
+  CheckCircle2,
+  Pencil,
+  Save,
+} from "lucide-react";
 
 export default function AuthPages({
   page, // "login" | "register" | "profile"
@@ -12,9 +27,17 @@ export default function AuthPages({
   onLogout,
 }) {
   const [error, setError] = useState("");
+  const [profileSavedMsg, setProfileSavedMsg] = useState("");
+  const [isEditingProfile, setIsEditingProfile] = useState(false);
   const [communityType, setCommunityType] = useState("Ministry");
   const [agreedToTerms, setAgreedToTerms] = useState(false);
   const [showTerms, setShowTerms] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [forgotMode, setForgotMode] = useState(false);
+  const [resetEmail, setResetEmail] = useState("");
+  const [resetSent, setResetSent] = useState(false);
+  const [resetError, setResetError] = useState("");
   const [form, setForm] = useState({
     fullName: "",
     regNumber: "",
@@ -23,6 +46,12 @@ export default function AuthPages({
     ministry: ministries[0]?.name || "Praise & Worship",
     password: "",
     confirmPassword: "",
+  });
+  const [profileDraft, setProfileDraft] = useState({
+    fullName: "",
+    phone: "",
+    communityType: "Ministry",
+    ministry: ministries[0]?.name || "Praise & Worship",
   });
 
   useEffect(() => {
@@ -42,8 +71,33 @@ export default function AuthPages({
     }));
   }, [preselectedCommunity, ministries, evangelisticTeams]);
 
+  useEffect(() => {
+    if (page === "profile" && currentUser) {
+      const nextType =
+        currentUser.communityType === "Evangelistic Team"
+          ? "Evangelistic Team"
+          : "Ministry";
+      const options =
+        nextType === "Evangelistic Team" ? evangelisticTeams : ministries;
+      setProfileDraft({
+        fullName: currentUser.fullName || "",
+        phone: currentUser.phone || "",
+        communityType: nextType,
+        ministry: currentUser.ministry || options[0]?.name || "",
+      });
+      setIsEditingProfile(false);
+      setProfileSavedMsg("");
+      setError("");
+    }
+  }, [page, currentUser, ministries, evangelisticTeams]);
+
   const activeTeamList =
     communityType === "Evangelistic Team" ? evangelisticTeams : ministries;
+
+  const profileTeamList =
+    profileDraft.communityType === "Evangelistic Team"
+      ? evangelisticTeams
+      : ministries;
 
   const handleCategoryChange = (nextType) => {
     setCommunityType(nextType);
@@ -55,8 +109,66 @@ export default function AuthPages({
     }));
   };
 
+  const handleProfileTypeChange = (nextType) => {
+    const options =
+      nextType === "Evangelistic Team" ? evangelisticTeams : ministries;
+    setProfileDraft((prev) => ({
+      ...prev,
+      communityType: nextType,
+      ministry: options[0]?.name || "",
+    }));
+  };
+
+  const handleSaveProfile = (e) => {
+    e.preventDefault();
+    setError("");
+    setProfileSavedMsg("");
+
+    if (!currentUser) return;
+    const trimmedName = profileDraft.fullName.trim();
+    if (!trimmedName) {
+      setError("Please enter your full name.");
+      return;
+    }
+
+    const updatedUser = {
+      ...currentUser,
+      fullName: trimmedName,
+      phone: profileDraft.phone.trim() || "Not provided",
+      communityType: profileDraft.communityType,
+      ministry: profileDraft.ministry,
+    };
+
+    try {
+      const existingUsers = JSON.parse(
+        localStorage.getItem("lucu_members") || "[]"
+      );
+      const nextUsers = existingUsers.map((u) =>
+        u.id === currentUser.id ||
+        (u.regNumber &&
+          currentUser.regNumber &&
+          u.regNumber.toLowerCase() === currentUser.regNumber.toLowerCase())
+          ? { ...u, ...updatedUser }
+          : u
+      );
+      localStorage.setItem("lucu_members", JSON.stringify(nextUsers));
+      localStorage.setItem("lucu_active_user", JSON.stringify(updatedUser));
+    } catch {
+      // Ignore storage quota errors
+    }
+
+    onAuthSuccess(updatedUser);
+    setIsEditingProfile(false);
+    setProfileSavedMsg("Member profile updated.");
+  };
+
   const switchPage = (target) => {
     setError("");
+    setProfileSavedMsg("");
+    setIsEditingProfile(false);
+    setForgotMode(false);
+    setResetSent(false);
+    setResetError("");
     onNavigate(target);
   };
 
@@ -65,7 +177,9 @@ export default function AuthPages({
     setError("");
 
     if (!agreedToTerms) {
-      setError("Please agree to the LUCU Member Terms and Conditions before registering.");
+      setError(
+        "Please agree to the LUCU Member Terms and Conditions before registering."
+      );
       return;
     }
 
@@ -78,15 +192,20 @@ export default function AuthPages({
       return;
     }
 
-    const existingUsers = JSON.parse(localStorage.getItem("lucu_members") || "[]");
+    const existingUsers = JSON.parse(
+      localStorage.getItem("lucu_members") || "[]"
+    );
     const duplicate = existingUsers.some(
       (u) =>
-        u.regNumber.trim().toLowerCase() === form.regNumber.trim().toLowerCase() ||
+        u.regNumber.trim().toLowerCase() ===
+          form.regNumber.trim().toLowerCase() ||
         u.email.trim().toLowerCase() === form.email.trim().toLowerCase()
     );
 
     if (duplicate) {
-      setError("An account with that Registration Number or Email already exists.");
+      setError(
+        "An account with that Registration Number or Email already exists."
+      );
       return;
     }
 
@@ -102,7 +221,10 @@ export default function AuthPages({
       joinedAt: new Date().toLocaleDateString(),
     };
 
-    localStorage.setItem("lucu_members", JSON.stringify([...existingUsers, newMember]));
+    localStorage.setItem(
+      "lucu_members",
+      JSON.stringify([...existingUsers, newMember])
+    );
     localStorage.setItem("lucu_active_user", JSON.stringify(newMember));
     onAuthSuccess(newMember);
     onNavigate("home");
@@ -124,7 +246,9 @@ export default function AuthPages({
       form.regNumber.trim().toUpperCase() ||
       `GOOGLE-${Date.now().toString().slice(-4)}`;
 
-    const existingUsers = JSON.parse(localStorage.getItem("lucu_members") || "[]");
+    const existingUsers = JSON.parse(
+      localStorage.getItem("lucu_members") || "[]"
+    );
     const existingMatch = existingUsers.find(
       (u) => u.email.toLowerCase() === googleEmail
     );
@@ -148,7 +272,10 @@ export default function AuthPages({
       joinedAt: new Date().toLocaleDateString(),
     };
 
-    localStorage.setItem("lucu_members", JSON.stringify([...existingUsers, googleMember]));
+    localStorage.setItem(
+      "lucu_members",
+      JSON.stringify([...existingUsers, googleMember])
+    );
     localStorage.setItem("lucu_active_user", JSON.stringify(googleMember));
     onAuthSuccess(googleMember);
     onNavigate("home");
@@ -158,23 +285,57 @@ export default function AuthPages({
     e.preventDefault();
     setError("");
 
-    const existingUsers = JSON.parse(localStorage.getItem("lucu_members") || "[]");
     const identifier = form.regNumber.trim().toLowerCase();
+
+    // Demo Super Admin account (replace with backend auth in production)
+    if (
+      (identifier === "admin@lucu.ac.ke" || identifier === "admin") &&
+      form.password === "admin123"
+    ) {
+      const adminUser = {
+        id: "admin-1",
+        fullName: "LUCU Admin",
+        regNumber: "ADMIN",
+        email: "admin@lucu.ac.ke",
+        role: "admin",
+      };
+      localStorage.setItem("lucu_active_user", JSON.stringify(adminUser));
+      onAuthSuccess(adminUser);
+      onNavigate("admin");
+      return;
+    }
+
+    const existingUsers = JSON.parse(
+      localStorage.getItem("lucu_members") || "[]"
+    );
 
     const matchedUser = existingUsers.find(
       (u) =>
-        (u.regNumber.toLowerCase() === identifier || u.email.toLowerCase() === identifier) &&
+        (u.regNumber.toLowerCase() === identifier ||
+          u.email.toLowerCase() === identifier) &&
         u.password === form.password
     );
 
     if (!matchedUser) {
-      setError("Invalid Registration Number / Email or Password. Please try again or register.");
+      setError(
+        "Invalid Registration Number / Email or Password. Please try again or register."
+      );
       return;
     }
 
     localStorage.setItem("lucu_active_user", JSON.stringify(matchedUser));
     onAuthSuccess(matchedUser);
     onNavigate("home");
+  };
+
+  const handleForgotSubmit = (e) => {
+    e.preventDefault();
+    setResetError("");
+    if (!resetEmail.trim()) {
+      setResetError("Please enter your registered email address.");
+      return;
+    }
+    setResetSent(true);
   };
 
   const cardWidthClass = page === "register" ? "max-w-2xl" : "max-w-md";
@@ -196,12 +357,16 @@ export default function AuthPages({
           <div className="w-8 h-8 rounded-lg bg-blue-900 text-amber-400 flex items-center justify-center">
             <Flame size={18} />
           </div>
-          <span className="font-extrabold tracking-tight text-sm">LUCU Member Portal</span>
+          <span className="font-extrabold tracking-tight text-sm">
+            LUCU Member Portal
+          </span>
         </div>
       </div>
 
       {/* Main Centered Form Card */}
-      <div className={`${cardWidthClass} w-full mx-auto px-4 py-12 transition-all`}>
+      <div
+        className={`${cardWidthClass} w-full mx-auto px-4 py-12 transition-all`}
+      >
         <div className="bg-white rounded-3xl border border-slate-200 shadow-lg overflow-hidden">
           <div className="bg-blue-900 text-white px-8 py-6">
             <span className="text-xs font-bold uppercase tracking-widest text-amber-300">
@@ -218,51 +383,193 @@ export default function AuthPages({
 
           {page === "profile" && currentUser ? (
             <div className="p-8 space-y-5">
-              <div className="flex items-center gap-4 bg-slate-50 p-4 rounded-2xl border border-slate-200">
-                <div className="w-14 h-14 rounded-2xl bg-blue-900 text-amber-300 font-extrabold text-xl flex items-center justify-center shrink-0">
-                  {currentUser.fullName
-                    .split(" ")
-                    .map((n) => n[0])
-                    .slice(0, 2)
-                    .join("")
-                    .toUpperCase()}
+              {error && (
+                <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs font-medium text-red-700">
+                  {error}
                 </div>
-                <div>
-                  <h2 className="font-bold text-lg text-blue-950">{currentUser.fullName}</h2>
-                  <p className="text-xs font-semibold text-amber-700">{currentUser.regNumber}</p>
-                  <p className="text-xs text-slate-500 mt-0.5">{currentUser.email}</p>
+              )}
+
+              {profileSavedMsg && (
+                <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800 flex items-center gap-2">
+                  <CheckCircle2 size={16} className="shrink-0" />
+                  <span>{profileSavedMsg}</span>
                 </div>
+              )}
+
+              <div className="flex items-center justify-between gap-4 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                <div className="flex items-center gap-4 min-w-0">
+                  <div className="w-14 h-14 rounded-2xl bg-blue-900 text-amber-300 font-extrabold text-xl flex items-center justify-center shrink-0">
+                    {currentUser.fullName
+                      .split(" ")
+                      .map((n) => n[0])
+                      .slice(0, 2)
+                      .join("")
+                      .toUpperCase()}
+                  </div>
+                  <div className="min-w-0">
+                    <h2 className="font-bold text-lg text-blue-950 truncate">
+                      {currentUser.fullName}
+                    </h2>
+                    <p className="text-xs font-semibold text-amber-700">
+                      {currentUser.regNumber}
+                    </p>
+                    <p className="text-xs text-slate-500 truncate mt-0.5">
+                      {currentUser.email}
+                    </p>
+                  </div>
+                </div>
+
+                {!isEditingProfile && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setProfileSavedMsg("");
+                      setIsEditingProfile(true);
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-xs font-bold text-blue-950 transition cursor-pointer shrink-0"
+                  >
+                    <Pencil size={14} /> Edit
+                  </button>
+                )}
               </div>
 
-              <div className="space-y-3 text-sm">
-                <div className="flex justify-between py-2 border-b border-slate-100">
-                  <span className="text-slate-500">
-                    {currentUser.communityType === "Evangelistic Team"
-                      ? "Evangelistic Team"
-                      : "Ministry Team"}
-                  </span>
-                  <span className="font-semibold text-blue-950">{currentUser.ministry}</span>
-                </div>
-                <div className="flex justify-between py-2 border-b border-slate-100">
-                  <span className="text-slate-500">WhatsApp Phone</span>
-                  <span className="font-semibold text-slate-800">{currentUser.phone}</span>
-                </div>
-                <div className="flex justify-between py-2">
-                  <span className="text-slate-500">Member Since</span>
-                  <span className="font-semibold text-slate-800">{currentUser.joinedAt}</span>
-                </div>
-              </div>
+              {isEditingProfile ? (
+                <form onSubmit={handleSaveProfile} className="space-y-4">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                      Full Name
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={profileDraft.fullName}
+                      onChange={(e) =>
+                        setProfileDraft({
+                          ...profileDraft,
+                          fullName: e.target.value,
+                        })
+                      }
+                      className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-blue-800"
+                    />
+                  </div>
 
-              <button
-                type="button"
-                onClick={() => {
-                  onLogout();
-                  onNavigate("home");
-                }}
-                className="w-full py-3 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-xl inline-flex items-center justify-center gap-2 transition cursor-pointer"
-              >
-                <LogOut size={18} /> Sign Out
-              </button>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                      WhatsApp Phone
+                    </label>
+                    <input
+                      type="tel"
+                      value={profileDraft.phone}
+                      onChange={(e) =>
+                        setProfileDraft({
+                          ...profileDraft,
+                          phone: e.target.value,
+                        })
+                      }
+                      className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-blue-800"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 mb-1">
+                        Community Type
+                      </label>
+                      <select
+                        value={profileDraft.communityType}
+                        onChange={(e) => handleProfileTypeChange(e.target.value)}
+                        className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-blue-800"
+                      >
+                        <option value="Ministry">Ministry</option>
+                        <option value="Evangelistic Team">
+                          Evangelistic Team
+                        </option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 mb-1">
+                        {profileDraft.communityType === "Evangelistic Team"
+                          ? "Evangelistic Team"
+                          : "Primary Ministry"}
+                      </label>
+                      <select
+                        value={profileDraft.ministry}
+                        onChange={(e) =>
+                          setProfileDraft({
+                            ...profileDraft,
+                            ministry: e.target.value,
+                          })
+                        }
+                        className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-blue-800"
+                      >
+                        {profileTeamList.map((item) => (
+                          <option key={item.name} value={item.name}>
+                            {item.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-3 pt-1">
+                    <button
+                      type="submit"
+                      className="flex-1 py-3 bg-blue-900 hover:bg-blue-800 text-white font-bold rounded-xl inline-flex items-center justify-center gap-2 text-sm transition cursor-pointer"
+                    >
+                      <Save size={16} /> Save Changes
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsEditingProfile(false);
+                        setError("");
+                      }}
+                      className="px-4 py-3 rounded-xl border border-slate-300 text-sm font-bold text-slate-700 hover:bg-slate-50 transition cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </form>
+              ) : (
+                <>
+                  <div className="space-y-3 text-sm">
+                    <div className="flex justify-between py-2 border-b border-slate-100">
+                      <span className="text-slate-500">
+                        {currentUser.communityType === "Evangelistic Team"
+                          ? "Evangelistic Team"
+                          : "Ministry Team"}
+                      </span>
+                      <span className="font-semibold text-blue-950">
+                        {currentUser.ministry}
+                      </span>
+                    </div>
+                    <div className="flex justify-between py-2 border-b border-slate-100">
+                      <span className="text-slate-500">WhatsApp Phone</span>
+                      <span className="font-semibold text-slate-800">
+                        {currentUser.phone}
+                      </span>
+                    </div>
+                    <div className="flex justify-between py-2">
+                      <span className="text-slate-500">Member Since</span>
+                      <span className="font-semibold text-slate-800">
+                        {currentUser.joinedAt}
+                      </span>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onLogout();
+                      onNavigate("home");
+                    }}
+                    className="w-full py-3 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-xl inline-flex items-center justify-center gap-2 transition cursor-pointer"
+                  >
+                    <LogOut size={18} /> Sign Out
+                  </button>
+                </>
+              )}
             </div>
           ) : (
             <div className="p-8">
@@ -273,67 +580,198 @@ export default function AuthPages({
               )}
 
               {page === "login" ? (
-                <form onSubmit={handleLogin} className="space-y-4">
-                  <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                      Student Reg. Number or Email
-                    </label>
-                    <div className="relative">
-                      <Hash
-                        size={16}
-                        className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
-                      />
-                      <input
-                        type="text"
-                        required
-                        placeholder="e.g. SC/COM/0012/23 or email"
-                        value={form.regNumber}
-                        onChange={(e) => setForm({ ...form, regNumber: e.target.value })}
-                        className="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-blue-800"
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1.5">Password</label>
-                    <div className="relative">
-                      <Lock
-                        size={16}
-                        className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
-                      />
-                      <input
-                        type="password"
-                        required
-                        placeholder="Enter your password"
-                        value={form.password}
-                        onChange={(e) => setForm({ ...form, password: e.target.value })}
-                        className="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-blue-800"
-                      />
-                    </div>
-                  </div>
-
-                  <button
-                    type="submit"
-                    className="w-full py-3.5 bg-blue-900 hover:bg-blue-800 text-white font-bold rounded-xl transition cursor-pointer shadow-sm"
-                  >
-                    Login
-                  </button>
-
-                  <p className="text-center text-xs text-slate-600 pt-2">
-                    Don&apos;t have an account yet?{" "}
+                forgotMode ? (
+                  <div className="space-y-4">
                     <button
                       type="button"
-                      onClick={() => switchPage("register")}
-                      className="text-amber-700 font-bold hover:underline cursor-pointer"
+                      onClick={() => {
+                        setForgotMode(false);
+                        setResetSent(false);
+                        setResetError("");
+                      }}
+                      className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-blue-950 cursor-pointer"
                     >
-                      Go to Register Page
+                      <ArrowLeft size={14} /> Back to Login
                     </button>
-                  </p>
-                </form>
+
+                    {resetSent ? (
+                      <div className="text-center py-4 space-y-2">
+                        <CheckCircle2
+                          size={40}
+                          className="text-emerald-600 mx-auto"
+                        />
+                        <h3 className="text-lg font-extrabold text-blue-950">
+                          Check Your Email
+                        </h3>
+                        <p className="text-xs text-slate-600 leading-relaxed">
+                          If an account exists for{" "}
+                          <span className="font-bold text-slate-900">
+                            {resetEmail}
+                          </span>
+                          , we&apos;ve sent a password reset link.
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setForgotMode(false);
+                            setResetSent(false);
+                          }}
+                          className="mt-4 w-full py-3 bg-blue-900 hover:bg-blue-800 text-white font-bold rounded-xl text-sm transition cursor-pointer"
+                        >
+                          Return to Login
+                        </button>
+                      </div>
+                    ) : (
+                      <form onSubmit={handleForgotSubmit} className="space-y-4">
+                        <div>
+                          <h3 className="text-lg font-extrabold text-blue-950">
+                            Reset Password
+                          </h3>
+                          <p className="text-xs text-slate-600 mt-1">
+                            Enter your registered email address and we&apos;ll
+                            send you a reset link.
+                          </p>
+                        </div>
+
+                        <div>
+                          <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                            Email Address
+                          </label>
+                          <div className="relative">
+                            <Mail
+                              size={16}
+                              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+                            />
+                            <input
+                              type="email"
+                              required
+                              placeholder="you@example.com"
+                              value={resetEmail}
+                              onChange={(e) => setResetEmail(e.target.value)}
+                              className="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-blue-800"
+                            />
+                          </div>
+                        </div>
+
+                        {resetError && (
+                          <p className="text-xs font-semibold text-red-600">
+                            {resetError}
+                          </p>
+                        )}
+
+                        <button
+                          type="submit"
+                          className="w-full py-3.5 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-xl transition cursor-pointer shadow-sm"
+                        >
+                          Send Reset Link
+                        </button>
+                      </form>
+                    )}
+                  </div>
+                ) : (
+                  <form onSubmit={handleLogin} className="space-y-4">
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                        Student Reg. Number or Email
+                      </label>
+                      <div className="relative">
+                        <Hash
+                          size={16}
+                          className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+                        />
+                        <input
+                          type="text"
+                          required
+                          placeholder="e.g. SC/COM/0012/23 or email"
+                          value={form.regNumber}
+                          onChange={(e) =>
+                            setForm({ ...form, regNumber: e.target.value })
+                          }
+                          className="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-blue-800"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <div className="flex items-center justify-between mb-1.5">
+                        <label className="block text-xs font-bold text-slate-700">
+                          Password
+                        </label>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (form.regNumber.includes("@")) {
+                              setResetEmail(form.regNumber);
+                            }
+                            setResetSent(false);
+                            setResetError("");
+                            setForgotMode(true);
+                          }}
+                          className="text-xs font-bold text-amber-700 hover:underline cursor-pointer"
+                        >
+                          Forgot password?
+                        </button>
+                      </div>
+                      <div className="relative">
+                        <Lock
+                          size={16}
+                          className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+                        />
+                        <input
+                          type={showPassword ? "text" : "password"}
+                          required
+                          placeholder="Enter your password"
+                          value={form.password}
+                          onChange={(e) =>
+                            setForm({ ...form, password: e.target.value })
+                          }
+                          className="w-full pl-10 pr-11 py-3 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-blue-800"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowPassword((prev) => !prev)}
+                          aria-label={
+                            showPassword ? "Hide password" : "Show password"
+                          }
+                          className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-blue-950 transition cursor-pointer"
+                        >
+                          {showPassword ? (
+                            <EyeOff size={18} />
+                          ) : (
+                            <Eye size={18} />
+                          )}
+                        </button>
+                      </div>
+                    </div>
+
+                    <button
+                      type="submit"
+                      className="w-full py-3.5 bg-blue-900 hover:bg-blue-800 text-white font-bold rounded-xl transition cursor-pointer shadow-sm"
+                    >
+                      Login
+                    </button>
+
+                    <p className="text-center text-xs text-slate-600 pt-2">
+                      Don&apos;t have an account yet?{" "}
+                      <button
+                        type="button"
+                        onClick={() => switchPage("register")}
+                        className="text-amber-700 font-bold hover:underline cursor-pointer"
+                      >
+                        Go to Register Page
+                      </button>
+                    </p>
+                  </form>
+                )
               ) : (
-                <form onSubmit={handleRegister} className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <form
+                  onSubmit={handleRegister}
+                  className="grid grid-cols-1 md:grid-cols-2 gap-4"
+                >
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1">Full Name</label>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                      Full Name
+                    </label>
                     <div className="relative">
                       <UserCheck
                         size={16}
@@ -344,7 +782,9 @@ export default function AuthPages({
                         required
                         placeholder="e.g. Felix Warui"
                         value={form.fullName}
-                        onChange={(e) => setForm({ ...form, fullName: e.target.value })}
+                        onChange={(e) =>
+                          setForm({ ...form, fullName: e.target.value })
+                        }
                         className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-blue-800"
                       />
                     </div>
@@ -359,7 +799,9 @@ export default function AuthPages({
                       required
                       placeholder="SC/COM/0012/23"
                       value={form.regNumber}
-                      onChange={(e) => setForm({ ...form, regNumber: e.target.value })}
+                      onChange={(e) =>
+                        setForm({ ...form, regNumber: e.target.value })
+                      }
                       className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-blue-800"
                     />
                   </div>
@@ -378,7 +820,9 @@ export default function AuthPages({
                         required
                         placeholder="0712345678"
                         value={form.phone}
-                        onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                        onChange={(e) =>
+                          setForm({ ...form, phone: e.target.value })
+                        }
                         className="w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-blue-800"
                       />
                     </div>
@@ -398,7 +842,9 @@ export default function AuthPages({
                         required
                         placeholder="student@laikipia.ac.ke"
                         value={form.email}
-                        onChange={(e) => setForm({ ...form, email: e.target.value })}
+                        onChange={(e) =>
+                          setForm({ ...form, email: e.target.value })
+                        }
                         className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-blue-800"
                       />
                     </div>
@@ -414,7 +860,9 @@ export default function AuthPages({
                       className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-blue-800"
                     >
                       <option value="Ministry">Ministry</option>
-                      <option value="Evangelistic Team">Evangelistic Team</option>
+                      <option value="Evangelistic Team">
+                        Evangelistic Team
+                      </option>
                     </select>
                   </div>
 
@@ -426,7 +874,9 @@ export default function AuthPages({
                     </label>
                     <select
                       value={form.ministry}
-                      onChange={(e) => setForm({ ...form, ministry: e.target.value })}
+                      onChange={(e) =>
+                        setForm({ ...form, ministry: e.target.value })
+                      }
                       className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-blue-800"
                     >
                       {activeTeamList.map((item) => (
@@ -438,29 +888,69 @@ export default function AuthPages({
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1">Password</label>
-                    <input
-                      type="password"
-                      required
-                      placeholder="Min 6 chars"
-                      value={form.password}
-                      onChange={(e) => setForm({ ...form, password: e.target.value })}
-                      className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-blue-800"
-                    />
+                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                      Password
+                    </label>
+                    <div className="relative">
+                      <input
+                        type={showPassword ? "text" : "password"}
+                        required
+                        placeholder="Min 6 chars"
+                        value={form.password}
+                        onChange={(e) =>
+                          setForm({ ...form, password: e.target.value })
+                        }
+                        className="w-full pl-3.5 pr-10 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-blue-800"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword((prev) => !prev)}
+                        aria-label={
+                          showPassword ? "Hide password" : "Show password"
+                        }
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-blue-950 transition cursor-pointer"
+                      >
+                        {showPassword ? (
+                          <EyeOff size={17} />
+                        ) : (
+                          <Eye size={17} />
+                        )}
+                      </button>
+                    </div>
                   </div>
 
                   <div>
                     <label className="block text-xs font-bold text-slate-700 mb-1">
                       Confirm Password
                     </label>
-                    <input
-                      type="password"
-                      required
-                      placeholder="Repeat password"
-                      value={form.confirmPassword}
-                      onChange={(e) => setForm({ ...form, confirmPassword: e.target.value })}
-                      className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-blue-800"
-                    />
+                    <div className="relative">
+                      <input
+                        type={showConfirmPassword ? "text" : "password"}
+                        required
+                        placeholder="Repeat password"
+                        value={form.confirmPassword}
+                        onChange={(e) =>
+                          setForm({ ...form, confirmPassword: e.target.value })
+                        }
+                        className="w-full pl-3.5 pr-10 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-blue-800"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowConfirmPassword((prev) => !prev)}
+                        aria-label={
+                          showConfirmPassword
+                            ? "Hide confirm password"
+                            : "Show confirm password"
+                        }
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-blue-950 transition cursor-pointer"
+                      >
+                        {showConfirmPassword ? (
+                          <EyeOff size={17} />
+                        ) : (
+                          <Eye size={17} />
+                        )}
+                      </button>
+                    </div>
                   </div>
 
                   {/* Terms & Conditions Checkbox */}
@@ -481,13 +971,17 @@ export default function AuthPages({
                         >
                           Terms and Conditions
                         </button>{" "}
-                        and fellowship guidelines of Laikipia University Christian Union.
+                        and fellowship guidelines of Laikipia University
+                        Christian Union.
                       </span>
                     </label>
 
                     {showTerms && (
                       <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600 leading-relaxed">
-                        By registering, you consent to LUCU storing your student and community details for fellowship coordination, ministry/ET communication, and campus event updates in line with union guidelines.
+                        By registering, you consent to LUCU storing your student
+                        and community details for fellowship coordination,
+                        ministry/ET communication, and campus event updates in
+                        line with union guidelines.
                       </div>
                     )}
                   </div>

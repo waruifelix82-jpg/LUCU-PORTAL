@@ -20,6 +20,39 @@ import Events from "./components/Events";
 import AuthPages from "./components/AuthPages";
 import { AboutSection, SermonsSection } from "./components/AboutAndSermons";
 import { cuData } from "./data/cuData";
+import AdminDashboard from "./components/AdminDashboard";
+
+const USAGE_KEY = "lucu_usage_stats";
+
+const recordUsageEvent = (bucket, label) => {
+  if (!label) return;
+  try {
+    const current = JSON.parse(localStorage.getItem(USAGE_KEY) || "{}");
+    const bucketMap =
+      current[bucket] && typeof current[bucket] === "object"
+        ? current[bucket]
+        : {};
+    const next = {
+      ...current,
+      [bucket]: {
+        ...bucketMap,
+        [label]: (bucketMap[label] || 0) + 1,
+      },
+      lastActiveAt: new Date().toISOString(),
+    };
+    localStorage.setItem(USAGE_KEY, JSON.stringify(next));
+  } catch {
+    // Ignore storage quota errors
+  }
+};
+
+const normalizeEvent = (ev) => ({
+  ...ev,
+  category:
+    typeof ev?.category === "string" && ev.category.trim()
+      ? ev.category.trim()
+      : "None",
+});
 
 export default function App() {
   const [activePage, setActivePage] = useState("home"); // "home" | "login" | "register" | "profile"
@@ -43,26 +76,57 @@ export default function App() {
       return null;
     }
   });
+  const [announcements, setAnnouncements] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem("lucu_announcements") || "[]");
+    } catch {
+      return [];
+    }
+  });
+  const [events, setEvents] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem("lucu_events") || "null");
+      const source =
+        Array.isArray(saved) && saved.length > 0 ? saved : cuData.events || [];
+      return source.map(normalizeEvent);
+    } catch {
+      return (cuData.events || []).map(normalizeEvent);
+    }
+  });
+
+  const handleUpdateEvents = (nextEvents) => {
+    const normalized = nextEvents.map(normalizeEvent);
+    setEvents(normalized);
+    try {
+      localStorage.setItem("lucu_events", JSON.stringify(normalized));
+    } catch {
+      // Ignore storage quota errors
+    }
+  };
 
   const heroSlides =
     Array.isArray(cuData.slides) && cuData.slides.length > 0
       ? cuData.slides
       : [
           {
-            url: "https://www.pexels.com/photo/woman-studying-bible-with-pink-note-marker-33565388/",
-            fallback: "https://www.pexels.com/photo/a-woman-reading-a-book-placed-on-her-lap-10123230/",
+            url: "/images/hero-bible-study.jpg",
+            fallback: "/images/woman-reading-bible.jpg",
             alt: "Believers reading and studying the Bible together",
-            caption: "Believers Reading & Studying the Bible • Word Study & Fellowship",
+            caption: "Worship with us Every Sunday",
           },
           {
-            url: "https://www.pexels.com/photo/vibrant-worship-service-in-a-modern-venue-34595035/",
-            fallback: "https://www.pexels.com/photo/people-at-a-concert-17120475/",
+            url: "/images/woman-reading-bible.jpg",
+            fallback: "/images/hero-bible-study.jpg",
             alt: "Campus worship and prayer gathering",
-            caption: "Sunday Worship & Prayer • Vision 2030, Main Campus",
+            caption: "Encounter With God",
           },
         ];
 
   const [activeSlide, setActiveSlide] = useState(0);
+
+  useEffect(() => {
+    recordUsageEvent("pages", "home");
+  }, []);
 
   useEffect(() => {
     if (heroSlides.length <= 1) return;
@@ -75,11 +139,32 @@ export default function App() {
   const currentSlide = heroSlides[activeSlide] || heroSlides[0];
 
   const navigateTo = (page) => {
+    if (page === "home") {
+      try {
+        setAnnouncements(
+          JSON.parse(localStorage.getItem("lucu_announcements") || "[]")
+        );
+      } catch {
+        setAnnouncements([]);
+      }
+      try {
+        const savedEvents = JSON.parse(
+          localStorage.getItem("lucu_events") || "null"
+        );
+        if (Array.isArray(savedEvents) && savedEvents.length > 0) {
+          setEvents(savedEvents.map(normalizeEvent));
+        }
+      } catch {
+        // Keep current events state
+      }
+    }
+    recordUsageEvent("pages", page);
     setActivePage(page);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const scrollToSection = (id) => {
+    recordUsageEvent("sections", id);
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
   };
 
@@ -95,11 +180,40 @@ export default function App() {
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    recordUsageEvent("actions", "connect_form_submit");
     setSubmittedMsg(
       `Thank you, ${formData.fullName}! Your message has been received and our team will follow up.`
     );
     setFormData({ fullName: "", phone: "", email: "", message: "" });
   };
+
+  if (activePage === "admin") {
+    if (!currentUser || currentUser.role !== "admin") {
+      return (
+        <AuthPages
+          page="login"
+          onNavigate={navigateTo}
+          ministries={cuData.ministries}
+          evangelisticTeams={cuData.evangelisticTeams}
+          preselectedCommunity={preselectedCommunity}
+          currentUser={currentUser}
+          onAuthSuccess={(user) => setCurrentUser(user)}
+          onLogout={handleLogout}
+        />
+      );
+    }
+    return (
+      <AdminDashboard
+        currentUser={currentUser}
+        onNavigate={navigateTo}
+        onLogout={handleLogout}
+        ministries={cuData.ministries}
+        evangelisticTeams={cuData.evangelisticTeams}
+        events={events}
+        onUpdateEvents={handleUpdateEvents}
+      />
+    );
+  }
 
   if (activePage !== "home") {
     return (
@@ -123,8 +237,10 @@ export default function App() {
     >
       <Navbar
         brandName={cuData.shortName}
+        logo={cuData.logo}
         currentUser={currentUser}
         onGoHome={() => navigateTo("home")}
+        onOpenAdmin={() => navigateTo("admin")}
         onOpenLogin={() => navigateTo("login")}
         onOpenRegister={() => {
           setPreselectedCommunity({ type: "Ministry", name: "" });
@@ -145,7 +261,8 @@ export default function App() {
                 src={slide.url}
                 alt={slide.alt}
                 onError={(e) => {
-                  const fallbackSrc = slide.fallback || "https://www.pexels.com/photo/woman-studying-bible-with-pink-note-marker-33565388/";
+                  const fallbackSrc =
+                    slide.fallback || "/images/hero-bible-study.jpg";
                   if (
                     e.currentTarget.dataset.fallbackApplied !== "true" &&
                     e.currentTarget.src !== fallbackSrc
@@ -155,12 +272,12 @@ export default function App() {
                   }
                 }}
                 className={`w-full h-full object-cover object-center absolute inset-0 transition-opacity duration-1000 ${
-                  isActive ? "opacity-50" : "opacity-0"
+                  isActive ? "opacity-75" : "opacity-0"
                 }`}
               />
             );
           })}
-          <div className="absolute inset-0 bg-gradient-to-r from-blue-950/95 via-blue-950/80 to-blue-900/55" />
+          <div className="absolute inset-0 bg-gradient-to-r from-blue-950/90 via-blue-950/70 to-blue-900/35" />
         </div>
 
         <div className="relative z-10 max-w-6xl mx-auto w-full px-4 sm:px-6 py-20 md:py-24 grid md:grid-cols-12 gap-10 items-center">
@@ -326,6 +443,57 @@ export default function App() {
 
       <AboutSection about={cuData.about} />
 
+      {announcements.length > 0 && (
+        <section
+          id="announcements"
+          className="max-w-6xl mx-auto py-16 px-4 sm:px-6"
+        >
+          <div className="text-center max-w-xl mx-auto mb-10">
+            <span className="text-xs font-bold uppercase tracking-widest text-amber-700">
+              Latest Notices &amp; Flyers
+            </span>
+            <h2 className="text-3xl md:text-4xl font-extrabold text-blue-950 mt-1">
+              Announcements &amp; Posters
+            </h2>
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-6">
+            {announcements.map((item) => (
+              <article
+                key={item.id}
+                className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden flex flex-col"
+              >
+                {item.poster && (
+                  <div className="bg-slate-100 border-b border-slate-200">
+                    <img
+                      src={item.poster}
+                      alt={`${item.title} poster`}
+                      className="w-full max-h-80 object-contain mx-auto"
+                    />
+                  </div>
+                )}
+                <div className="p-6 flex-1 flex flex-col justify-between space-y-3">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2 text-xs font-bold">
+                      <span className="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">
+                        {item.audience}
+                      </span>
+                      <span className="text-slate-400">{item.postedAt}</span>
+                    </div>
+                    <h3 className="text-xl font-bold text-blue-950 mt-2">
+                      {item.title}
+                    </h3>
+                    <p className="text-sm text-slate-600 mt-2 leading-relaxed whitespace-pre-line">
+                      {item.body}
+                    </p>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* Weekly Gatherings */}
       <section id="services" className="bg-white py-20 px-4 sm:px-6 border-t border-slate-200">
         <div className="max-w-6xl mx-auto">
@@ -372,7 +540,7 @@ export default function App() {
         onRegisterForCommunity={handleRegisterForCommunity}
       />
 
-      <Events events={cuData.events} />
+      <Events events={events} />
 
       <SermonsSection sermons={cuData.sermons} />
 
@@ -727,58 +895,60 @@ export default function App() {
 
             <div className="p-6 max-h-[65vh] overflow-y-auto space-y-4">
               {cuData.constitution?.pdfUrl && (
-                <div className="rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 h-80">
+                <div className="rounded-2xl overflow-hidden border border-slate-200 bg-slate-100">
                   <iframe
-                    src={`${cuData.constitution.pdfUrl}#toolbar=1`}
-                    title={cuData.constitution.title || "LUCU Constitution PDF"}
-                    className="w-full h-full"
+                    src={cuData.constitution.pdfUrl}
+                    title={cuData.constitution?.title || "CU Constitution PDF"}
+                    className="w-full h-96"
                   />
                 </div>
               )}
 
-              {(cuData.constitution?.summaryArticles || []).map((article) => (
-                <div
-                  key={article.heading}
-                  className="p-4 rounded-2xl bg-slate-50 border border-slate-200"
-                >
-                  <h4 className="font-bold text-sm text-blue-950">{article.heading}</h4>
-                  <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">{article.text}</p>
-                </div>
-              ))}
+              {Array.isArray(cuData.constitution?.articles) && cuData.constitution.articles.length > 0 ? (
+                cuData.constitution.articles.map((article, index) => (
+                  <div
+                    key={article.title || index}
+                    className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5"
+                  >
+                    <h4 className="font-bold text-blue-950 text-sm">
+                      {article.title || `Article ${index + 1}`}
+                    </h4>
+                    <p className="text-xs text-slate-600 leading-relaxed whitespace-pre-line">
+                      {article.content || article.summary || article}
+                    </p>
+                  </div>
+                ))
+              ) : (
+                !cuData.constitution?.pdfUrl && (
+                  <p className="text-sm text-slate-600 leading-relaxed">
+                    {cuData.constitution?.summary ||
+                      `The ${cuData.cuName} (${cuData.shortName}) constitution outlines the doctrinal basis, membership guidelines, leadership structure, ministry operations, and governance procedures of the union.`}
+                  </p>
+                )
+              )}
             </div>
 
             <div className="px-6 py-4 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
-              <p className="text-xs text-slate-500">
-                If the preview does not display on mobile, use Open PDF or Download PDF.
-              </p>
-              <div className="flex items-center gap-2.5">
-                {cuData.constitution?.pdfUrl && (
-                  <>
-                    <a
-                      href={cuData.constitution.pdfUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold transition"
-                    >
-                      Open PDF
-                    </a>
-                    <a
-                      href={cuData.constitution.pdfUrl}
-                      download="LUCU-Constitution.pdf"
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition"
-                    >
-                      <Download size={14} /> Download PDF
-                    </a>
-                  </>
-                )}
-                <button
-                  type="button"
-                  onClick={() => setConstitutionOpen(false)}
-                  className="px-3.5 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs font-bold hover:bg-slate-100 transition cursor-pointer"
+              {cuData.constitution?.pdfUrl ? (
+                <a
+                  href={cuData.constitution.pdfUrl}
+                  download
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-900 text-white text-xs font-bold hover:bg-blue-800 transition"
                 >
-                  Close
-                </button>
-              </div>
+                  <Download size={15} /> Download Constitution PDF
+                </a>
+              ) : (
+                <span className="text-xs text-slate-500">
+                  Contact {cuData.contact?.email || "lucuinfo@gmail.com"} for a full copy.
+                </span>
+              )}
+              <button
+                type="button"
+                onClick={() => setConstitutionOpen(false)}
+                className="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-100 transition cursor-pointer"
+              >
+                Close
+              </button>
             </div>
           </div>
         </div>

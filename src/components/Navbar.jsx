@@ -3,8 +3,10 @@ import { ChevronDown, UserPlus, LogIn, User, LogOut, Menu, X } from "lucide-reac
 
 export default function Navbar({
   brandName = "LUCU",
+  logo,
   currentUser,
   onGoHome,
+  onOpenAdmin,
   onOpenLogin,
   onOpenRegister,
   onOpenProfile,
@@ -46,17 +48,31 @@ export default function Navbar({
     onOpenRegister?.();
   };
 
-  return (
+    return (
     <header className="sticky top-0 z-40 bg-blue-950/95 backdrop-blur-xs text-white border-b border-blue-900">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-        {/* Brand */}
+      <div className="w-full px-3 sm:px-6 h-16 flex items-center justify-between gap-4">
+      
+               {/* Brand */}
         <button
           type="button"
           onClick={handleHomeClick}
-          className="text-left font-extrabold text-xl tracking-tight text-white hover:text-amber-300 transition cursor-pointer"
+          className="flex items-center gap-3 text-left font-extrabold text-xl sm:text-2xl tracking-tight text-white hover:text-amber-300 transition cursor-pointer shrink-0"
         >
-          {brandName}
+          {logo && (
+            <img
+              src={logo}
+              alt={`${brandName} logo`}
+              onError={(e) => {
+                e.currentTarget.style.display = "none";
+              }}
+              className="h-12 sm:h-14 w-auto max-w-[170px] object-contain shrink-0"
+            />
+          )}
+          <span className="whitespace-nowrap shrink-0">{brandName}</span>
         </button>
+
+
+
 
         {/* Desktop Navigation */}
         <nav className="hidden md:flex items-center gap-6 text-sm font-semibold">
@@ -162,6 +178,15 @@ export default function Navbar({
         <div className="hidden md:flex items-center gap-3">
           {currentUser ? (
             <>
+              {currentUser?.role === "admin" && (
+                <button
+                  type="button"
+                  onClick={onOpenAdmin}
+                  className="px-3.5 py-1.5 rounded-full bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition cursor-pointer"
+                >
+                  Admin Dashboard
+                </button>
+              )}
               <button
                 type="button"
                 onClick={onOpenProfile}
@@ -287,16 +312,30 @@ export default function Navbar({
 
           <div className="pt-3 border-t border-blue-900 flex items-center gap-3">
             {currentUser ? (
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileOpen(false);
-                  onOpenProfile?.();
-                }}
-                className="flex-1 py-2.5 rounded-xl bg-amber-600 text-white text-center font-bold text-xs"
-              >
-                My Profile
-              </button>
+              <>
+                {currentUser?.role === "admin" && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileOpen(false);
+                      onOpenAdmin?.();
+                    }}
+                    className="flex-1 py-2.5 rounded-xl bg-blue-900 border border-blue-700 text-amber-300 text-center font-bold text-xs"
+                  >
+                    Admin Dashboard
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileOpen(false);
+                    onOpenProfile?.();
+                  }}
+                  className="flex-1 py-2.5 rounded-xl bg-amber-600 text-white text-center font-bold text-xs"
+                >
+                  My Profile
+                </button>
+              </>
             ) : (
               <>
                 <button

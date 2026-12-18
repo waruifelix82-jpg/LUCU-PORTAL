@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Users, Globe, Clock, ArrowRight } from "lucide-react";
+import { Users, Globe, Clock, MapPin, ArrowRight } from "lucide-react";
 
 export default function CommunitiesSection({
   ministries = [],
@@ -76,12 +76,12 @@ export default function CommunitiesSection({
 
                 <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500">
-                    <Clock size={14} className="text-amber-700" /> {m.meeting}
+                    <Clock size={14} className="text-amber-700 shrink-0" /> {m.meeting}
                   </span>
                   <button
                     type="button"
                     onClick={() => onRegisterForCommunity("Ministry", m.name)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-amber-600 text-white text-xs font-bold hover:bg-amber-700 transition cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-amber-600 text-white text-xs font-bold hover:bg-amber-700 transition cursor-pointer shrink-0"
                   >
                     Register <ArrowRight size={13} />
                   </button>
@@ -116,14 +116,24 @@ export default function CommunitiesSection({
                   <p className="text-sm text-slate-600 mt-2 leading-relaxed">{et.desc}</p>
                 </div>
 
-                <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500">
-                    <Clock size={14} className="text-blue-900" /> {et.meeting}
-                  </span>
+                <div className="mt-6 pt-4 border-t border-slate-100 flex flex-col gap-3">
+                  <div className="space-y-1.5 text-xs font-semibold text-slate-600">
+                    <div className="flex items-center gap-2">
+                      <Clock size={14} className="text-blue-900 shrink-0" />
+                      <span>{et.time || et.meeting}</span>
+                    </div>
+                    {et.venue && (
+                      <div className="flex items-center gap-2">
+                        <MapPin size={14} className="text-amber-600 shrink-0" />
+                        <span>{et.venue}</span>
+                      </div>
+                    )}
+                  </div>
+
                   <button
                     type="button"
                     onClick={() => onRegisterForCommunity("Evangelistic Team", et.name)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-blue-950 text-white text-xs font-bold hover:bg-blue-900 transition cursor-pointer"
+                    className="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-full bg-blue-950 text-white text-xs font-bold hover:bg-blue-900 transition cursor-pointer"
                   >
                     Register <ArrowRight size={13} />
                   </button>
